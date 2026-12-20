@@ -40,6 +40,10 @@ AGENTE_MAX_PASSOS = int(_ler("AGENTE_MAX_PASSOS", "6"))
 # Base de conhecimento: score mínimo (0 a 1) para um trecho valer como evidência
 KB_SCORE_MINIMO = float(_ler("KB_SCORE_MINIMO", "0.15"))
 
+# Data de referência do dataset da Quantum (os dados estão "congelados" em 2026-09-13).
+# As regras que dependem de "hoje" (atraso, prazo de avaria) usam esta data, não o relógio.
+DATA_REFERENCIA = _ler("DATA_REFERENCIA", "2026-09-13")
+
 # Cupons emitidos pelo agente (a API da Quantum não tem coleção de cupons)
 CUPONS_PATH = BASE_DIR / "data" / "cupons.json"
 

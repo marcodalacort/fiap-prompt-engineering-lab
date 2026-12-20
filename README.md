@@ -367,16 +367,34 @@ em **Nova conversa**.
 
 ### Regras do cupom
 
+Avaliadas em `tools.criar_cupom`, nesta ordem; a primeira que falhar responde ao cliente.
+
 | # | Regra | Por quê |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | O e-mail informado precisa ser do comprador do pedido | Dados e compensações só para o titular (quantum_security.md · 3.2) |
+| 2 | Pedido cancelado, pendente ou confirmado não recebe cupom | Cancelado não tem o que compensar; pendente/confirmado ainda nem foi despachado |
+| 3 | Um cupom por pedido | Evita que o cliente peça de novo até acumular descontos |
+| 4 | Pedido já reembolsado (devolução `refunded`) não recebe cupom | Compensação em dobro |
+| 5 | Motivo aceito: atraso, extravio, avaria no transporte ou item faltando | "Porque eu quero" não é motivo de compensação |
+| 6 | O motivo precisa ser confirmado pelo sistema: atraso = status `delayed`/`lost` ou previsão vencida; extravio = `lost`; avaria/item faltando = entregue há no máximo 7 dias | A palavra do cliente não basta; prazo de 7 dias de quantum_damage.md · 2.1 |
+| 7 | Teto pelo nível de fidelidade: none/bronze 5%, silver 10%, gold 15%, platinum 20%; pedido acima do teto é reduzido ao teto | O LLM não negocia percentual: "me dê 90%" vira o teto |
+| 8 | Compensação acima de R$ 500,00 vai para um analista (needs_human) | quantum_security.md · 2.1 e o mesmo limite de reembolso de quantum_returns.md · 5.2 |
+| 9 | Validade de 30 dias | Cupom de compensação não fica aberto para sempre |
+
+As datas usam `DATA_REFERENCIA` (2026-09-13, data em que o dataset da API está congelado), não o relógio.
+
+Outras regras:
+
+- **Base de conhecimento:** trecho vale como evidência com score ≥ `KB_SCORE_MINIMO` (0,12) **e** ≥ 50% do melhor trecho, vigente, no máximo 3. Sem trecho aceito: `sem_evidencia = true` e o prompt manda marcar `needs_human`.
+- **Pedido:** exige o e-mail da compra e confere com o dono; e-mail errado recebe a mesma resposta de "não encontrado". Sai só status, datas, itens, valor, resumo do rastreio e devoluções do pedido.
+- **Cliente:** só primeiro nome, segmento, fidelidade, cliente desde e pedidos em aberto (sem `lifetime_value`, cidade ou canal).
+
+Testes das regras com dados reais da API: `pytest tests/test_regras.py -v`.
 
 ### Limitações
 
 | # | Limitação observada | Camada que falhou (prompt, regra da ferramenta ou API) |
 |---|---|---|
-| 1 |  |  |
-| 2 |  |  |
-| 3 |  |  |
+| 1 | A busca é lexical: perguntas fora do escopo ("aceitam criptomoeda?") ainda trazem trechos com score ~0,25 por coincidência de palavras, acima do piso. Quem barra é o prompt (regra 2), que depende do LLM perceber que o trecho não responde | Regra da ferramenta (limiar) + prompt |
+| 2 | O motivo do cupom é reconhecido por palavras-chave; frases como "não gostei da demora" passam, mas descrições indiretas ("o entregador sumiu com a caixa") podem ser classificadas errado ou recusadas | Regra da ferramenta |
+| 3 | A API não tem coleção de cupons nem de aprovações para compensação: o cupom fica em `data/cupons.json` local (sem lock, perdido em outro servidor) e o caso acima de R$ 500 é só recusado com needs_human, sem abrir um pedido de aprovação | API |
