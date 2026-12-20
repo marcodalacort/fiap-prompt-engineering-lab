@@ -345,14 +345,20 @@ em **Nova conversa**.
 
 ---
 
-## 11. Integrantes do grupo
+## 11. Integrantes do grupo (grupo 09)
 
 | Nome | RM |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Marco Aurélio Dalacort Marques | 374012 |
+| Vitor Toledo | 375163 |
+| Julianny Almeida | 370734 |
+| Gabriel Alexandre | 373546 |
+
+> **Aviso sobre o FIAP AI Gateway.** As chaves do laboratório (grupos 01 a 10) expiraram em
+> **16/12/2026, 12:49 UTC** (09:49 de Brasília), antes do prazo. Por isso o `results/teste_v1.jsonl`
+> gerado em 20/12 mostra `needs_human` em todas as perguntas — o agente não consegue mais falar com o
+> LLM. O agente funciona com qualquer chave válida: foi testado com o gateway em 07/12 e tem 41 testes
+> automatizados passando (`pytest`), 16 deles das regras do grupo, que não dependem do LLM.
 
 ---
 
